@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prospect Park CSA — Brooklyn</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5EFE0;
+    --paper-dark: #EDE5CE;
+    --ink: #1A1208;
+    --red: #C8361A;
+    --red-light: #E04A2A;
+    --forest: #1E3D2F;
+    --forest-mid: #2C5A42;
+    --mustard: #D4920A;
+    --mustard-light: #F0B020;
+    --sage: #7A9E7E;
+    --muted: #6B5C40;
+    --rule: rgba(26,18,8,0.13);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 3px,
+      rgba(26,18,8,0.011) 3px, rgba(26,18,8,0.011) 4px
+    );
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+    background: var(--ink);
+    display: flex; align-items: stretch;
+    height: 56px; flex-wrap: wrap;
+  }
+  .nav-wordmark {
+    display: flex; align-items: center;
+    padding: 0 1.25rem;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    text-decoration: none; gap: 0.65rem;
+    flex-shrink: 0;
+  }
+  .nav-wordmark-text {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.0rem; font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--paper);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .nav-wordmark-text span {
+    display: block;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.52rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(245,239,224,0.35);
+    font-style: normal;
+  }
+  .nav-links { display: flex; list-style: none; }
+  .nav-links li { border-right: 1px solid rgba(255,255,255,0.08); }
+  .nav-links a {
+    display: flex; align-items: center;
+    padding: 0 1.1rem; height: 100%;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none; color: rgba(245,239,224,0.4);
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-links a:hover { color: var(--paper); background: rgba(255,255,255,0.05); }
+  .nav-pill {
+    margin: auto 1rem auto auto;
+    padding: 0.4rem 1rem;
+    border: 1.5px solid var(--red);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; color: var(--red);
+    transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
+  }
+  .nav-pill:hover { background: var(--red); color: var(--paper); }
+
+  /* Hamburger button — hidden on desktop */
+  .nav-hamburger {
+    display: none;
+    flex-direction: column; justify-content: center; align-items: center;
+    gap: 5px; width: 56px; height: 56px;
+    background: none; border: none; cursor: pointer;
+    flex-shrink: 0; margin-left: auto;
+    padding: 0;
+  }
+  .nav-hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--paper); transition: all 0.25s ease;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Mobile drawer */
+  .nav-drawer {
+    display: none;
+    position: fixed; top: 56px; left: 0; right: 0; z-index: 799;
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 2px solid var(--red);
+    flex-direction: column;
+    transform: translateY(-110%);
+    transition: transform 0.3s ease;
+  }
+  .nav-drawer.open { transform: translateY(0); }
+  .nav-drawer a {
+    display: block; padding: 1.1rem 1.5rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; color: rgba(245,239,224,0.55);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-drawer a:hover { color: var(--paper); background: rgba(255,255,255,0.04); }
+  .nav-drawer .drawer-signup {
+    margin: 1rem 1.5rem 1.25rem;
+    padding: 0.85rem 1.25rem;
+    background: var(--red); color: var(--paper);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; display: block;
+    text-align: center; border: none;
+  }
+  .nav-instagram-link {
+    margin: auto 0 auto auto;
+    padding: 0 1.25rem; height: 100%; display:flex; align-items:center;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    font-family:'Instrument Sans',sans-serif;
+    font-size:0.68rem; font-weight:500; letter-spacing:0.06em;
+    text-decoration:none; color:rgba(245,239,224,0.4);
+    transition:color 0.15s; flex-shrink: 0; white-space: nowrap;
+  }
+  .nav-instagram-link:hover { color: var(--paper); }
+
+  /* ── HERO ── */
+  .hero {
+    padding-top: 56px;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    border-bottom: 2px solid var(--ink);
+  }
+  .hero-flag {
+    background: var(--forest);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.7rem 3.5rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .hero-flag-text {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--sage);
+  }
+  .hero-flag-text strong { color: var(--mustard-light); font-weight: 700; }
+  .hero-flag-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--mustard-light); opacity: 0.7;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:0.25} 50%{opacity:0.9} }
+
+  .hero-center {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    min-height: 0;
+  }
+  .hero-type {
+    padding: 4rem 4rem 3.5rem;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 2px solid var(--ink);
+  }
+  .hero-kicker {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 2.5rem;
+  }
+  .hero-h1 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(4.5rem, 10vw, 8.5rem);
+    font-weight: 900;
+    line-height: 0.88;
+    color: var(--ink);
+  }
+  .hero-h1 .red { color: var(--red); display: block; }
+  .hero-h1 .italic-line {
+    font-style: italic;
+    color: var(--forest);
+    display: block;
+  }
+  .hero-dek {
+    margin-top: 2.5rem;
+    max-width: 460px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 1rem; line-height: 1.75; color: var(--muted);
+    border-left: 3px solid var(--red);
+    padding-left: 1.25rem;
+  }
+
+  .hero-sidebar { display: flex; flex-direction: column; }
+  .hero-sidebar-top {
+    flex: 1; padding: 3.5rem 2.5rem;
+    border-bottom: 2px solid var(--ink);
+    background: var(--forest);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sidebar-eyebrow {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--sage);
+  }
+  .sidebar-giant {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 5.5rem; line-height: 0.85;
+    font-weight: 900;
+    color: var(--paper);
+  }
+  .sidebar-giant em {
+    color: var(--mustard-light);
+    font-style: italic;
+    display: block;
+    font-size: 6.5rem;
+  }
+  .sidebar-sub {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--sage); margin-top: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .hero-sidebar-stamps {
+    display: grid; grid-template-columns: 1fr 1fr;
+  }
+  .stamp {
+    padding: 1.5rem;
+    border-right: 2px solid var(--ink);
+    border-top: 2px solid var(--ink);
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .stamp:nth-child(2n) { border-right: none; }
+  .stamp-num {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2.6rem; line-height: 1;
+    font-weight: 800; color: var(--ink);
+  }
+  .stamp-num.red { color: var(--red); }
+  .stamp-num.italic { font-style: italic; }
+  .stamp-label {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.6rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  }
+
+  .hero-actions {
+    display: flex; align-items: stretch;
+    border-top: 2px solid var(--ink);
+  }
+  .hero-actions-left {
+    flex: 1; padding: 2rem 3.5rem;
+    border-right: 2px solid var(--ink);
+    display: flex; align-items: center; gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .hero-actions-right {
+    padding: 2rem 2.5rem;
+    display: flex; align-items: center;
+  }
+  .hero-location-tag {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.7rem; font-weight: 400;
+    letter-spacing: 0.04em; color: var(--muted);
+  }
+
+  /* BUTTONS */
+  .btn-ink {
+    display: inline-flex; align-items: center;
+    padding: 0.9rem 2rem;
+    background: var(--ink); color: var(--paper);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 2px solid var(--ink);
+    transition: all 0.15s;
+  }
+  .btn-ink:hover { background: var(--forest); border-color: var(--forest); }
+  .btn-red {
+    display: inline-flex; align-items: center;
+    padding: 0.9rem 2rem;
+    background: var(--red); color: var(--paper);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 2px solid var(--red);
+    transition: all 0.15s;
+  }
+  .btn-red:hover { background: var(--red-light); border-color: var(--red-light); }
+  .btn-outline {
+    display: inline-flex; align-items: center;
+    padding: 0.9rem 2rem;
+    background: transparent; color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 2px solid var(--ink);
+    transition: all 0.15s;
+  }
+  .btn-outline:hover { background: var(--ink); color: var(--paper); }
+  .btn-forest {
+    display: inline-flex; align-items: center;
+    padding: 0.9rem 2rem;
+    background: var(--forest); color: var(--paper);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 2px solid var(--forest);
+    transition: all 0.15s;
+  }
+  .btn-forest:hover { background: var(--forest-mid); border-color: var(--forest-mid); }
+
+  /* ── RULE BAR ── */
+  .rule-bar {
+    background: var(--ink);
+    padding: 0.75rem 3.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    overflow: hidden;
+  }
+  .rule-text {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(245,239,224,0.3); white-space: nowrap;
+  }
+  .rule-middle {
+    display: flex; gap: 3rem; overflow: hidden;
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.05rem; font-weight: 600; font-style: italic;
+    color: rgba(245,239,224,0.18);
+    flex: 1; margin: 0 3rem;
+  }
+  .rule-middle .lit { color: var(--mustard-light); font-style: normal; }
+
+  /* ── MANIFESTO / ABOUT ── */
+  .manifesto {
+    display: grid;
+    grid-template-columns: 200px 1fr 360px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .manifesto-spine {
+    background: var(--forest);
+    display: flex; align-items: center; justify-content: center;
+    border-right: 2px solid var(--ink);
+    padding: 4rem 0;
+  }
+  .spine-text {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2.2rem; font-weight: 800; font-style: italic;
+    letter-spacing: 0.06em;
+    color: rgba(245,239,224,0.12);
+  }
+  .manifesto-center {
+    padding: 5rem 4rem;
+    border-right: 2px solid var(--ink);
+  }
+  .section-kicker {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-kicker::before { content: ''; display: block; width: 20px; height: 2px; background: var(--red); }
+  .manifesto-h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    font-weight: 800; font-style: italic;
+    line-height: 1.1; color: var(--ink); margin-bottom: 1.75rem;
+  }
+  .manifesto-body {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.97rem; line-height: 1.8; color: var(--muted);
+    max-width: 440px;
+  }
+  .manifesto-body + .manifesto-body { margin-top: 1rem; }
+  .manifesto-right {
+    padding: 3.5rem 2.5rem;
+    background: var(--paper-dark);
+  }
+  .manifesto-right h3 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 2rem;
+  }
+  .principle {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--rule);
+    display: flex; gap: 1.25rem; align-items: baseline;
+  }
+  .principle:last-child { border-bottom: 1px solid var(--rule); }
+  .p-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem; color: var(--red); flex-shrink: 0; padding-top: 3px;
+  }
+  .p-text {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.92rem; line-height: 1.5; color: var(--ink);
+  }
+
+  /* ── SNAP BANNER ── */
+  .snap-banner {
+    background: var(--mustard);
+    border-bottom: 2px solid var(--ink);
+    padding: 1.5rem 3.5rem;
+    display: flex; align-items: center; gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .snap-banner-text {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.3rem; font-weight: 800;
+    color: var(--ink); flex: 1;
+  }
+  .snap-banner-text em { font-style: italic; }
+  .snap-banner-body {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.85rem; line-height: 1.6; color: rgba(26,18,8,0.65);
+    max-width: 480px;
+  }
+
+  /* ── SHARES ── */
+  .shares-section { border-bottom: 2px solid var(--ink); }
+  .shares-masthead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 2rem 3.5rem;
+    border-bottom: 2px solid var(--ink);
+    background: var(--mustard);
+    gap: 2rem;
+  }
+  .shares-masthead h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2.8rem; font-weight: 900;
+    line-height: 1; color: var(--ink);
+  }
+  .shares-masthead .mono {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(26,18,8,0.5);
+  }
+  .shares-grid { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .share-card {
+    padding: 3rem 2rem;
+    border-right: 2px solid var(--ink);
+    display: flex; flex-direction: column;
+    transition: background 0.15s;
+  }
+  .share-card:hover { background: var(--paper-dark); }
+  .share-card:last-child { border-right: none; }
+  .share-card.hero-card { background: var(--forest); }
+  .share-card.hero-card:hover { background: var(--forest-mid); }
+  .s-icon { display: block; margin-bottom: 1.5rem; width: 56px; height: 56px; object-fit: contain; }
+  .s-tag {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.6rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.4rem;
+  }
+  .hero-card .s-tag { color: var(--sage); }
+  .s-name {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.6rem; font-weight: 800;
+    line-height: 1.05; color: var(--ink); margin-bottom: 1rem;
+  }
+  .hero-card .s-name { color: var(--paper); }
+  .s-desc {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.83rem; line-height: 1.65; color: var(--muted); flex: 1;
+  }
+  .hero-card .s-desc { color: var(--sage); }
+
+  /* ── SLIDING SCALE ── */
+  .sliding-scale {
+    border-top: 2px solid var(--ink);
+    padding: 3rem 3.5rem;
+    background: var(--paper-dark);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+  }
+  .ss-text h3 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.6rem; font-weight: 800; font-style: italic;
+    color: var(--ink); margin-bottom: 0.75rem;
+  }
+  .ss-text p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.88rem; line-height: 1.7; color: var(--muted);
+  }
+  .ss-tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .ss-tier {
+    border: 1.5px solid var(--rule);
+    padding: 0.85rem 0.75rem; text-align: center;
+    background: var(--paper);
+  }
+  .ss-tier-label {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.58rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+  .ss-tier-name {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 0.95rem; font-weight: 700; color: var(--ink);
+  }
+  .ss-tier.active { background: var(--forest); border-color: var(--forest); }
+  .ss-tier.active .ss-tier-label { color: var(--sage); }
+  .ss-tier.active .ss-tier-name { color: var(--paper); }
+
+  /* ── HOW IT WORKS ── */
+  .how-section {
+    display: grid; grid-template-columns: 1.1fr 1fr;
+    border-bottom: 2px solid var(--ink);
+  }
+  .how-left {
+    padding: 5rem 4rem;
+    border-right: 2px solid var(--ink);
+  }
+  .how-h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(3.5rem, 7vw, 6.5rem); line-height: 0.88;
+    font-weight: 900; color: var(--ink);
+    margin-bottom: 3rem;
+  }
+  .how-h2 em { font-style: italic; color: var(--red); }
+  .step-row {
+    display: flex; gap: 1.75rem;
+    padding: 1.5rem 0; border-top: 1px solid var(--rule);
+  }
+  .step-row:last-child { border-bottom: 1px solid var(--rule); }
+  .step-n {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2.8rem; font-weight: 900; font-style: italic;
+    line-height: 1; color: var(--muted); flex-shrink: 0;
+    width: 3rem; text-align: right;
+  }
+  .step-title {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 0.3rem;
+  }
+  .step-desc {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.85rem; line-height: 1.7; color: var(--muted);
+  }
+  .how-right { display: flex; flex-direction: column; }
+  .pickup-block {
+    flex: 1; padding: 4rem 3rem;
+    background: var(--red); border-bottom: 2px solid var(--ink);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .pickup-label {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(245,239,224,0.55);
+  }
+  .pickup-huge {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(3.5rem, 7vw, 5.5rem); line-height: 0.85;
+    font-weight: 900; font-style: italic;
+    color: var(--paper);
+  }
+  .pickup-block .sub {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 400;
+    color: rgba(245,239,224,0.7); line-height: 1.6; margin-top: 1rem;
+  }
+  .volunteer-block { padding: 3rem; background: var(--paper-dark); }
+  .volunteer-block h3 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2rem; font-weight: 800;
+    color: var(--ink); margin-bottom: 0.75rem; line-height: 1.1;
+  }
+  .volunteer-block h3 em { font-style: italic; color: var(--forest); }
+  .volunteer-block p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.85rem; line-height: 1.7; color: var(--muted);
+  }
+
+  /* ── PARTNERS ── */
+  .partners-section { border-bottom: 2px solid var(--ink); }
+  .partners-masthead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 2rem 3.5rem; border-bottom: 2px solid var(--ink);
+    background: var(--forest);
+  }
+  .partners-masthead h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--paper);
+  }
+  .partners-masthead .mono {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--sage);
+  }
+  .partners-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .partner-tile {
+    padding: 3rem 2.5rem;
+    border-right: 2px solid var(--ink);
+    transition: background 0.15s;
+  }
+  .partner-tile:last-child { border-right: none; }
+  .partner-tile:hover { background: var(--paper-dark); }
+  .p-emoji { font-size: 2.5rem; display: block; margin-bottom: 1.5rem; }
+  .p-name {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.45rem; font-weight: 800;
+    color: var(--ink); line-height: 1.05; margin-bottom: 0.25rem;
+  }
+  .p-loc {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 0.9rem;
+  }
+  .p-desc {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.82rem; line-height: 1.65; color: var(--muted);
+  }
+  .p-link {
+    display: inline-block; margin-top: 1.1rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--forest); text-decoration: none;
+    border-bottom: 1.5px solid var(--forest); padding-bottom: 2px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .p-link:hover { color: var(--red); border-color: var(--red); }
+
+  /* Also-includes strip */
+  .partners-overflow {
+    padding: 2rem 3.5rem;
+    border-top: 2px solid var(--ink);
+    background: var(--paper-dark);
+    display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
+  }
+  .partners-overflow-label {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); white-space: nowrap;
+  }
+  .overflow-tags {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .overflow-tag {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 500;
+    color: var(--muted); padding: 0.3rem 0.75rem;
+    border: 1px solid var(--rule); background: var(--paper);
+  }
+
+  /* ── FARM VISIT ── */
+  .farm-section {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 2px solid var(--ink);
+  }
+  .farm-left {
+    padding: 5rem 4rem;
+    border-right: 2px solid var(--ink);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .farm-left h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(3.2rem, 6vw, 5.5rem); line-height: 0.9;
+    font-weight: 900; color: var(--ink); margin-bottom: 2rem;
+  }
+  .farm-left h2 em { font-style: italic; color: var(--forest); }
+  .farm-left p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.97rem; line-height: 1.8; color: var(--muted); max-width: 440px;
+  }
+  .farm-left p + p { margin-top: 1rem; }
+  .perks-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .perk-item {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    padding-right: 1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
+  }
+  .perk-item:nth-child(2n) { border-right: none; padding-left: 1rem; padding-right: 0; }
+  .perk-item .dot { color: var(--red); font-size: 0.5rem; }
+
+  .farm-right {
+    display: grid; grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .farm-cell {
+    border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 0.75rem; padding: 2rem;
+    min-height: 180px; font-size: 3.5rem; position: relative; overflow: hidden;
+  }
+  .farm-cell:nth-child(3), .farm-cell:nth-child(4) { border-bottom: none; }
+  .farm-cell:nth-child(even) { border-left: none; border-right: 2px solid var(--ink); }
+  .farm-cell:nth-child(4) { border-right: none; border-left: 2px solid var(--ink); }
+  .fc1 { background: var(--mustard); }
+  .fc2 { background: var(--forest); }
+  .fc3 { background: var(--paper-dark); }
+  .fc4 { background: var(--red); }
+  .fc-label {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.58rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(26,18,8,0.4);
+  }
+  .fc2 .fc-label, .fc4 .fc-label { color: rgba(245,239,224,0.45); }
+
+  /* ── FAQ ── */
+  .faq-section { border-bottom: 2px solid var(--ink); }
+  .faq-masthead {
+    padding: 2rem 3.5rem; border-bottom: 2px solid var(--ink);
+    display: flex; align-items: baseline; gap: 1.5rem;
+  }
+  .faq-masthead h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--ink);
+  }
+  .faq-masthead span {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  }
+  .faq-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--rule);
+  }
+  .faq-row:last-child { border-bottom: none; }
+  .fq-q {
+    padding: 2rem 3.5rem;
+    border-right: 2px solid var(--ink);
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.05rem; font-weight: 700; font-style: italic;
+    color: var(--ink); line-height: 1.35;
+  }
+  .fq-a {
+    padding: 2rem 3rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.88rem; line-height: 1.75; color: var(--muted);
+  }
+  .fq-a a { color: var(--forest); }
+
+  /* ── CTA ── */
+  .cta-section {
+    display: grid; grid-template-columns: 2fr 1fr;
+    border-bottom: 2px solid var(--ink);
+  }
+  .cta-main {
+    padding: 6rem 4rem;
+    border-right: 2px solid var(--ink);
+    background: var(--ink);
+  }
+  .cta-main h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(4rem, 8vw, 7rem); line-height: 0.88;
+    font-weight: 900; color: var(--paper);
+    margin-bottom: 1.5rem;
+  }
+  .cta-main h2 em { font-style: italic; color: var(--mustard-light); }
+  .cta-main p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.97rem; line-height: 1.75;
+    color: rgba(245,239,224,0.5); max-width: 460px; margin-bottom: 2.5rem;
+  }
+  .cta-side {
+    padding: 4rem 3rem;
+    background: var(--red);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cta-side h3 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2rem; font-weight: 800;
+    color: var(--paper); margin-bottom: 0.5rem;
+  }
+  .cta-side p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.87rem; line-height: 1.65; color: rgba(245,239,224,0.7);
+  }
+  .cta-side a { color: var(--paper); }
+  .social-stack { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 3rem; }
+  .social-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.85rem 1rem;
+    border: 1.5px solid rgba(245,239,224,0.25);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; color: rgba(245,239,224,0.65);
+    transition: all 0.15s;
+  }
+  .social-link:hover { background: rgba(245,239,224,0.1); color: var(--paper); }
+  .social-link::after { content: '→'; font-family: sans-serif; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--ink); }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    border-bottom: 1px solid rgba(245,239,224,0.08);
+  }
+  .fc-col { padding: 3rem 2.5rem; border-right: 1px solid rgba(245,239,224,0.08); }
+  .fc-col:last-child { border-right: none; }
+  .fc-wordmark {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.3rem; font-weight: 700; font-style: italic;
+    color: var(--paper); margin-bottom: 0.75rem; display: block;
+  }
+  .fc-col p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.83rem; line-height: 1.7;
+    color: rgba(245,239,224,0.35); max-width: 240px;
+  }
+  .fc-col h4 {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.6rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(245,239,224,0.3); margin-bottom: 1.25rem;
+  }
+  .fc-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+  .fc-col a {
+    font-family: 'Instrument Sans', sans-serif;
+    color: rgba(245,239,224,0.4); text-decoration: none;
+    font-size: 0.85rem; transition: color 0.15s;
+  }
+  .fc-col a:hover { color: var(--paper); }
+  .footer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 2.5rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.06em; color: rgba(245,239,224,0.25);
+  }
+  .footer-bar .red { color: var(--red); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .su { animation: slideUp 0.65s ease forwards; }
+  .su.d1 { animation-delay: 0.05s; opacity: 0; }
+  .su.d2 { animation-delay: 0.18s; opacity: 0; }
+  .su.d3 { animation-delay: 0.32s; opacity: 0; }
+  .su.d4 { animation-delay: 0.48s; opacity: 0; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .manifesto { grid-template-columns: 1fr; }
+    .manifesto-spine { display: none; }
+    .manifesto-center { border-right: none; border-bottom: 2px solid var(--ink); }
+    .hero-center { grid-template-columns: 1fr; }
+    .hero-sidebar { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--ink); }
+    .hero-sidebar-top { border-right: 2px solid var(--ink); border-bottom: none; }
+    .hero-sidebar-stamps { grid-column: span 2; border-top: 2px solid var(--ink); }
+    .hero-type { border-right: none; }
+    .shares-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .share-card:nth-child(3n) { border-right: none; }
+    .share-card:nth-child(4), .share-card:nth-child(5) { border-top: 2px solid var(--ink); }
+    .sliding-scale { grid-template-columns: 1fr; }
+    .how-section, .farm-section, .cta-section { grid-template-columns: 1fr; }
+    .how-left, .farm-left { border-right: none; border-bottom: 2px solid var(--ink); }
+    .cta-main { border-right: none; border-bottom: 2px solid var(--ink); }
+    .partners-grid { grid-template-columns: 1fr 1fr; }
+    .partner-tile:nth-child(2) { border-right: none; }
+    .partner-tile:nth-child(3) { border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+    .partner-tile:nth-child(4) { border-top: 2px solid var(--ink); border-right: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .faq-row { grid-template-columns: 1fr; }
+    .fq-q { border-right: none; border-bottom: 1px solid var(--rule); }
+    nav .nav-links { display: none; }
+    .nav-instagram-link { display: none; }
+    .nav-pill { display: none; }
+    .nav-hamburger { display: flex; }
+    .nav-drawer { display: flex; }
+    .rule-middle { display: none; }
+    .snap-banner { padding: 1.5rem 2rem; }
+  }
+
+  @media (max-width: 640px) {
+    .hero-type { padding: 3rem 1.5rem; }
+    .hero-actions-left { padding: 1.5rem; flex-direction: column; align-items: flex-start; }
+    .hero-actions-right { display: none; }
+    .hero-sidebar { grid-template-columns: 1fr; }
+    .hero-sidebar-top { border-right: none; border-bottom: 2px solid var(--ink); }
+    .shares-grid { grid-template-columns: 1fr; }
+    .share-card { border-right: none; border-bottom: 2px solid var(--ink); }
+    .partners-grid { grid-template-columns: 1fr; }
+    .partner-tile { border-right: none; border-bottom: 2px solid var(--ink); }
+    .farm-right { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-bar { flex-direction: column; gap: 0.5rem; text-align: center; }
+    .manifesto-center, .farm-left, .how-left, .cta-main, .cta-side { padding: 3rem 1.5rem; }
+    .manifesto-right, .sliding-scale { padding: 2rem 1.5rem; }
+    .shares-masthead, .partners-masthead, .faq-masthead { padding: 1.5rem; }
+    .fq-q, .fq-a { padding: 1.5rem; }
+    .rule-bar { padding: 0.75rem 1.5rem; }
+    .perks-grid { grid-template-columns: 1fr; }
+    .perk-item { border-right: none !important; padding-left: 0 !important; }
+    .ss-tiers { grid-template-columns: 1fr 1fr; }
+    .partners-overflow { padding: 1.5rem; }
+  }
+
+  /* ── PHOTOS ── */
+  .hero-photo-strip {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    border-bottom: 2px solid var(--ink);
+    height: 420px;
+    overflow: hidden;
+  }
+  .hero-photo-main {
+    overflow: hidden;
+    border-right: 2px solid var(--ink);
+    position: relative;
+  }
+  .hero-photo-main img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 65%;
+    display: block;
+    transition: transform 0.7s ease;
+  }
+  .hero-photo-main:hover img { transform: scale(1.03); }
+  .hero-photo-side {
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-photo-side img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center center;
+    display: block;
+    transition: transform 0.7s ease;
+  }
+  .hero-photo-side:hover img { transform: scale(1.03); }
+  .photo-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 0.85rem 1.25rem;
+    background: linear-gradient(transparent, rgba(26,18,8,0.72));
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.6rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(245,239,224,0.75);
+  }
+  .about-photo {
+    width: 100%; height: 280px;
+    object-fit: cover; object-position: center 35%;
+    display: block; border-top: 2px solid var(--ink);
+  }
+  .share-img {
+    width: calc(100% + 4rem);
+    margin-left: -2rem; margin-top: -3rem; margin-bottom: 1.5rem;
+    height: 155px; object-fit: cover; object-position: center center;
+    display: block; border-bottom: 2px solid var(--ink);
+  }
+  .how-photo {
+    width: 100%; height: 200px;
+    object-fit: cover; object-position: center 25%;
+    display: block; border-bottom: 2px solid var(--ink);
+  }
+  .partners-banner-photo {
+    width: 100%; height: 300px;
+    object-fit: cover; object-position: center 50%;
+    display: block;
+  }
+  @media (max-width: 1024px) {
+    .hero-photo-strip { grid-template-columns: 1fr; height: auto; }
+    .hero-photo-main { height: 300px; border-right: none; border-bottom: 2px solid var(--ink); }
+    .hero-photo-side { height: 200px; }
+  }
+  @media (max-width: 640px) {
+    .share-img { display: none; }
+    .about-photo { height: 200px; }
+    .how-photo { height: 160px; }
+    .partners-banner-photo { height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="#" class="nav-wordmark">
+    <img src="logo_A2medium.png" alt="Prospect Park CSA" style="height:34px; width:34px; object-fit:contain; flex-shrink:0;">
+    <div class="nav-wordmark-text">
+      Prospect Park CSA
+      <span>Crown Heights, Brooklyn</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">What is CSA?</a></li>
+    <li><a href="#shares">Shares</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <a href="https://instagram.com/prospectparkcsa" target="_blank" class="nav-instagram-link">@prospectparkcsa</a>
+  <a href="https://the607csa.csaware.com/store/" target="_blank" class="nav-pill">Sign Up Now →</a>
+  <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="#about" class="drawer-link">What is CSA?</a>
+  <a href="#shares" class="drawer-link">Shares</a>
+  <a href="#faq" class="drawer-link">FAQ</a>
+  <a href="about.html" class="drawer-link">About</a>
+  <a href="https://instagram.com/prospectparkcsa" target="_blank" class="drawer-link">@prospectparkcsa</a>
+  <a href="https://the607csa.csaware.com/store/" target="_blank" class="drawer-signup">Sign Up Now →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-flag">
+    <span class="hero-flag-text">🌱 <strong>2026 Summer & Fall shares are open</strong> — June 4 through December 3 · Sliding scale pricing · SNAP/EBT accepted</span>
+    <div class="hero-flag-dot"></div>
+  </div>
+
+  <div class="hero-center">
+    <div class="hero-type">
+      <div class="hero-kicker su d1">Est. 2011 · Crown Heights & Prospect Heights, Brooklyn</div>
+      <h1 class="hero-h1 su d2">
+        Fresh food.
+        <span class="italic-line">Familiar faces.</span>
+      </h1>
+      <p class="hero-dek su d3">
+        A neighbor-run Brooklyn farm share, powered by The 607 CSA, a food sovereignty collective working with 40+ farms and producers across the Northern Catskills. Organic and seasonal vegetable shares arrive directly from the farms to our neighborhood every Thursday.
+      </p>
+      <a href="https://the607csa.csaware.com/store/" target="_blank" class="btn-red" style="margin-top:2rem; display:inline-flex; font-size:1.1rem; padding:1rem 2.25rem;">Sign Up for 2026 →</a>
+    </div>
+
+    <div class="hero-sidebar su d3">
+      <div class="hero-sidebar-top" style="padding:0; position:relative; overflow:hidden;">
+        <img src="IMG_1397.JPG" alt="PPkCSA Thursday pickup, Crown Heights" style="width:100%; height:100%; object-fit:cover; object-position:center 55%; display:block;">
+        <div style="position:absolute; bottom:0; left:0; right:0; padding:1.25rem 1.5rem; background:linear-gradient(transparent, rgba(26,18,8,0.82));">
+          <div class="sidebar-eyebrow" style="color:rgba(245,239,224,0.6); margin-bottom:0.3rem;">2026 Season</div>
+          <div class="sidebar-sub" style="color:rgba(245,239,224,0.9); font-size:0.78rem;">June 4 → December 3<br>Thursdays, Crown Heights</div>
+        </div>
+      </div>
+      <div class="hero-sidebar-stamps">
+        <div class="stamp">
+          <span class="stamp-num red italic">26</span>
+          <span class="stamp-label">Weeks / Season</span>
+        </div>
+        <div class="stamp">
+          <span class="stamp-num italic" style="font-size:1.4rem; line-height:1.1;">June 4 → Dec 3</span>
+          <span class="stamp-label">2026 Season</span>
+        </div>
+        <div class="stamp" style="border-top: 2px solid var(--ink);">
+          <span class="stamp-num">EBT</span>
+          <span class="stamp-label">SNAP Accepted</span>
+        </div>
+        <div class="stamp" style="border-top: 2px solid var(--ink);">
+          <span class="stamp-num red" style="font-size:1.4rem; line-height:1.15;">1010 Dean St</span>
+          <span class="stamp-label">Every Thursday 5:30–7:30pm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- HERO PHOTO STRIP -->
+<div style="height:420px; overflow:hidden; border-bottom:2px solid var(--ink);">
+  <img src="IMG_4887.jpg" alt="A summer share from The 607 CSA"
+    style="width:100%; height:100%; object-fit:cover; object-position:center 50%; display:block;">
+</div>
+
+<!-- RULE BAR -->
+<div class="rule-bar">
+  <span class="rule-text">PPkCSA</span>
+  <div class="rule-middle">
+    <span>The 607 CSA</span>
+    <span class="lit">◆</span>
+    <span>Northern Catskills</span>
+    <span class="lit">◆</span>
+    <span>Food Sovereignty</span>
+    <span class="lit">◆</span>
+    <span>40+ Farms</span>
+    <span class="lit">◆</span>
+    <span>Crown Heights BK</span>
+    <span class="lit">◆</span>
+  </div>
+  <span class="rule-text">Brooklyn, NY</span>
+</div>
+
+<!-- ABOUT / MANIFESTO -->
+<section class="manifesto" id="about">
+  <div class="manifesto-spine">
+    <div class="spine-text">Food Sovereignty</div>
+  </div>
+  <div class="manifesto-center">
+    <div class="section-kicker">What Is CSA</div>
+    <h2 class="manifesto-h2">A farm share that runs on community.</h2>
+    <p class="manifesto-body">Community Supported Agriculture is a direct partnership between eaters and farmers. Prospect Park CSA connects Crown Heights neighbors to The 607 CSA, a multi-farm collective rooted in the Northern Catskills of New York State. 40+ farms and producers. Abundant, diverse, seasonal food delivered directly to communities like ours.</p>
+    <p class="manifesto-body">The 607 was built around the idea that good food should be accessible to everyone. Farming that's ecologically sound, equitably run, and not gatekept by income. When you join PPkCSA, your Thursday box is connected to all of that.</p>
+    <img src="IMG_5155.jpg" alt="Summer share haul" class="about-photo">
+  </div>
+  <div class="manifesto-right">
+    <h3>Why It Matters</h3>
+    <div class="principle"><span class="p-num">01</span><span class="p-text">Know exactly who grew your food and how</span></div>
+    <div class="principle"><span class="p-num">02</span><span class="p-text">Support a network of small Catskills farms directly</span></div>
+    <div class="principle"><span class="p-num">03</span><span class="p-text">Eat with the seasons</span></div>
+    <div class="principle"><span class="p-num">04</span><span class="p-text">Sliding scale pricing and SNAP/EBT accepted</span></div>
+    <div class="principle"><span class="p-num">05</span><span class="p-text">Build real neighborhood community in Crown Heights</span></div>
+  </div>
+</section>
+
+
+<!-- SHARES -->
+<section class="shares-section" id="shares">
+  <div class="shares-masthead">
+    <h2>Membership Shares</h2>
+    <span class="mono">June 4 — December 3 · Thursdays · 5:30–7:30pm</span>
+  </div>
+  <div class="shares-grid">
+    <div class="share-card hero-card">
+      <img src="IMG_4887.jpg" alt="Summer veggie share" class="share-img">
+      <img class="s-icon" src="icon-Veggie_Share.png" alt="Veggie Share">
+      <div class="s-tag">Full Share</div>
+      <div class="s-name">Summer & Fall Veggie Share</div>
+      <p class="s-desc">The full season, June 4 through December 3 (skipping Thanksgiving). A weekly box of vegetables sourced from The 607's four collaborating farms in the Northern Catskills.</p>
+    </div>
+    <div class="share-card">
+      <img class="s-icon" src="icon-Summer_Only.png" alt="Summer Only">
+      <div class="s-tag">Partial Season</div>
+      <div class="s-name">Summer Only Veggie Share</div>
+      <p class="s-desc">June 4 through September 3. Good for new members who want to try it out, or anyone who stays in the city all summer and wants the full weekly haul while it lasts. Same farms, shorter run.</p>
+    </div>
+    <div class="share-card">
+      <img class="s-icon" src="icon-Fall_Only.png" alt="Fall Only">
+      <div class="s-tag">Partial Season</div>
+      <div class="s-name">Fall Only Veggie Share</div>
+      <p class="s-desc">September 10 through December 3 (skipping Thanksgiving). Root vegetables, squash, greens, and storage crops. The most abundant weeks of the Catskills harvest.</p>
+    </div>
+    <div class="share-card">
+      <img class="s-icon" src="icon-Dairy_Eggs_and_Meat.png" alt="Dairy, Eggs & Meat">
+      <div class="s-tag">Add-On</div>
+      <div class="s-name">Dairy, Eggs & Meat</div>
+      <p class="s-desc">Pastured eggs, local dairy, and ethically raised meat from farms like Churchtown Dairy, Crystal Valley Farm, and Painted Goat. Billed as delivered.</p>
+    </div>
+    <div class="share-card">
+      <img class="s-icon" src="icon-Bread.png" alt="Bread & Preserved Goods">
+      <div class="s-tag">Add-On</div>
+      <div class="s-name">Baked, Preserved & More</div>
+      <p class="s-desc">Bread from Bakers Grimm, honey from Brooks Honey, preserves from Catskill Food Company, and more. 40+ producers in total. Build your own share.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="how-left">
+    <h2 class="how-h2">How<br><em>Prospect Park CSA</em><br>Works.</h2>
+    <div class="step-row">
+      <span class="step-n">1</span>
+      <div>
+        <div class="step-title">Sign Up at The 607 Storefront</div>
+        <p class="step-desc">Register directly through <a href="https://the607csa.csaware.com/store/" target="_blank">The 607 CSA's online storefront</a>. Choose your season (Summer, Fall, or both), select your pricing tier, and add any extras you want.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <span class="step-n">2</span>
+      <div>
+        <div class="step-title">Choose Your Price Tier</div>
+        <p class="step-desc">Veggie shares use sliding scale pricing across four income-based tiers. SNAP/EBT is accepted directly at checkout. Honest self-selection, no verification required. <a href="https://www.the607csa.com/sliding-scale" target="_blank">Use The 607's income calculator</a> to find your level.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <span class="step-n">3</span>
+      <div>
+        <div class="step-title">Work 1–2 Shifts</div>
+        <p class="step-desc">Every PPkCSA member volunteers for 1–2 short shifts during the season. About 2–3 hours. Fun. You'll meet your neighbors and keep the CSA running strong.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <span class="step-n">4</span>
+      <div>
+        <div class="step-title">Pick Up Thursdays</div>
+        <p class="step-desc">Collect your share every Thursday, 5:30–7:30pm, at Murder of Crows Barbell Club, 1010 Dean St, Crown Heights. June 4 through December 3.</p>
+      </div>
+    </div>
+  </div>
+  <div class="how-right">
+    <div class="pickup-block" style="padding:0; position:relative; overflow:hidden; display:flex; flex-direction:column;">
+      <!-- OpenStreetMap via Leaflet — no API key needed -->
+      <div id="pickup-map" style="flex:1; min-height:320px; z-index:1;"></div>
+      <div style="padding:2rem 3rem; background:var(--red); border-top:2px solid var(--ink); flex-shrink:0;">
+        <div class="pickup-label">📍 Weekly Distribution</div>
+        <div class="pickup-huge" style="margin-top:0.5rem;">Every<br>Thursday<br><span style="font-size:1rem; font-weight:400; font-family:'Instrument Sans',sans-serif;">5:30–7:30pm</span></div>
+        <div class="sub">Murder of Crows Barbell Club<br>1010 Dean Street, Crown Heights<br>June 4 → December 3, 2026</div>
+      </div>
+    </div>
+    <div class="volunteer-block">
+      <h3><em>100%</em> Volunteer-Run</h3>
+      <p>A core group of PPkCSA organizers handles registration, logistics, and events. Every member pitches in.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div class="faq-row">
+    <div class="fq-q">When does the 2026 season run?</div>
+    <div class="fq-a">The 2026 Summer &amp; Fall season runs weekly from <strong>June 4 through December 3</strong>, 26 weeks (skipping Thanksgiving, November 26). Summer shares run June 4 through September 3; Fall shares run September 10 through December 3. All shares distribute every Thursday, 5:30–7:30pm, at 1010 Dean St in Crown Heights.</div>
+  </div>
+  <div class="faq-row">
+    <div class="fq-q">What do I get every week?</div>
+    <div class="fq-a">Each week's share reflects what The 607's four core vegetable farms harvested that week. Seasonal, diverse, grown without chemical pesticides. Expect variety and surprise. The 607 also publishes weekly share lists in their <a href="https://www.facebook.com/groups/1071160846251953/" target="_blank">Members Lounge on Facebook</a>.</div>
+  </div>
+  <div class="faq-row">
+    <div class="fq-q">Are the farms organic?</div>
+    <div class="fq-a">The 607 CSA requires all partner farms to avoid chemical pesticides, herbicides, and fungicides. While not every farm holds formal USDA organic certification, all are held to rigorous standards covering the health of land, livestock, farmworkers, and waterways. Star Route Farm, the network's anchor, is a certified organic operation.</div>
+  </div>
+  <div class="faq-row">
+    <div class="fq-q">How does sliding scale pricing work?</div>
+    <div class="fq-a">The 607 offers four pricing tiers for veggie shares based on household income. No verification required. You self-select the tier that fits your situation. Use <a href="https://www.the607csa.com/sliding-scale" target="_blank">their income calculator</a> to find your tier. SNAP/EBT benefits are accepted directly in the online storefront for all eligible food items.</div>
+  </div>
+  <div class="faq-row">
+    <div class="fq-q">What's the volunteer commitment?</div>
+    <div class="fq-a">Every PPkCSA member volunteers for 1–2 short shifts (roughly 3 hours each) during the season. You'll help distribute veggies to your fellow CSA members and organize the site at the end of the evening. It's how we keep the pickup running smoothly and the community real. Most members say it's their favorite part. Please <a href="https://signup.com/go/vMPtMEa" target="_blank">sign up for your volunteer shift here</a>.</div>
+  </div>
+
+  <div class="faq-row">
+    <div class="fq-q">What if I can't pick up my share?</div>
+    <div class="fq-a">If you'll be out of town or working late during a Thursday distribution, you can always ask a friend, neighbor, or fellow CSA member to pick up your share for you. Please make sure they know to bring a bag and which shares you get. You also have the option of rescheduling or donating your share via 607's website, but please keep in mind this must be completed by their published deadlines.<br><br>We can't hold shares or arrange for pick-ups outside our regular distribution window. If your share isn't picked up by 7:30 p.m., it will be donated to our pantry partner, CAMBA, to help Brooklyn neighbors in need!</div>
+  </div>
+  <div class="faq-row">
+    <div class="fq-q">What if I can't make my work shift?</div>
+    <div class="fq-a">If you can't complete a work shift you signed up for, and it is three or more weeks away, you can log back into the shift sign-up site and select an alternate date. If your shift is fewer than three weeks away and you can't make it, it is your responsibility to find someone to fill in for you. Swap with another member in the WhatsApp group, send a friend or even your mom. No judgment, but those bins aren't going to unload themselves, and it has a real impact on our operation and on all our members when members no-show for work shifts. Please don't be that person. Work your shifts or get them covered.<br><br><strong>Members who don't sign up for or complete work shift(s) may be denied CSA registration in the future.</strong></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-main">
+    <h2>2026<br><em>Is Open.</em></h2>
+    <p>Summer & Fall shares are available now through The 607 CSA's storefront. Choose your season, choose your tier, and join the Prospect Park CSA community at 1010 Dean St every Thursday, 5:30–7:30pm, June 4 through December 3.</p>
+    <a href="https://the607csa.csaware.com/store/" target="_blank" class="btn-red">Sign Up at The 607 Storefront →</a>
+  </div>
+  <div class="cta-side">
+    <div>
+      <h3>Get In Touch</h3>
+      <p>Questions about the PPkCSA pickup, your membership, or volunteer shifts? Please send us an email and we'll do our best to get back to you within 48 hours.</p>
+      <p style="margin-top:1rem;"><a href="/cdn-cgi/l/email-protection#533a3d353c1323213c2023363027233221383020327d3c2134"><span class="__cf_email__" data-cfemail="c6afa8a0a986b6b4a9b5b6a3a5b2b6a7b4ada5b5a7e8a9b4a1">[email&#160;protected]</span></a></p>
+    </div>
+    <div>
+      <div style="font-family:'Instrument Sans',sans-serif;font-size:0.6rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:rgba(245,239,224,0.35);margin-bottom:0.75rem;">Follow Along</div>
+      <div class="social-stack">
+        <a href="https://instagram.com/prospectparkcsa" class="social-link" target="_blank" style="border-color:rgba(245,239,224,0.4); color:rgba(245,239,224,0.9);">@prospectparkcsa on Instagram</a>
+        <a href="https://facebook.com/prospectparkcsa" class="social-link" target="_blank">Facebook</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="fc-col">
+      <img src="logo_A2medium.png" alt="Prospect Park CSA" style="width:72px; height:72px; object-fit:contain; margin-bottom:1rem; display:block;">
+      <p>A volunteer-run Brooklyn farm share powered by The 607 CSA — a food sovereignty project working with 40+ farms in the Northern Catskills. Serving Crown Heights & Prospect Heights since 2011.</p>
+    </div>
+    <div class="fc-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="#about">About CSA</a></li>
+        <li><a href="#shares">Shares</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="fc-col">
+      <h4>Membership</h4>
+      <ul>
+        <li><a href="https://the607csa.csaware.com/store/" target="_blank">Sign Up at The 607 →</a></li>
+        <li><a href="https://www.the607csa.com/sliding-scale" target="_blank">Sliding Scale Calculator</a></li>
+        <li><a href="#shares">Summer & Fall Share</a></li>
+        <li><a href="#shares">Summer Only Veggie Share</a></li>
+        <li><a href="#shares">Fall Only Veggie Share</a></li>
+        <li><a href="#shares">Add-On Shares</a></li>
+      </ul>
+    </div>
+    <div class="fc-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="/cdn-cgi/l/email-protection#d6bfb8b0b996a6a4b9a5a6b3b5a2a6b7a4bdb5a5b7f8b9a4b1"><span class="__cf_email__" data-cfemail="d0b9beb6bf90a0a2bfa3a0b5b3a4a0b1a2bbb3a3b1febfa2b7">[email&#160;protected]</span></a></li>
+        <li><a href="https://instagram.com/prospectparkcsa" target="_blank">@prospectparkcsa</a></li>
+        <li><a href="#">1010 Dean St, Brooklyn</a></li>
+        <li><a href="#">Thursdays, June–Nov</a></li>
+        <li><a href="https://www.the607csa.com" target="_blank">the607csa.com</a></li>
+      </ul>
+    </div>
+  </div>
+  
+    <p>© 2026 Prospect Park CSA · Crown Heights & Prospect Heights, Brooklyn · Powered by <a href="https://www.the607csa.com" target="_blank" style="color:inherit;">The 607 CSA</a></p>
+    <p>Made with <span style="color:var(--red);">■</span> by neighbors, for neighbors</p>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Hamburger menu
+  const hamburger = document.getElementById('nav-hamburger');
+  const drawer = document.getElementById('nav-drawer');
+  if (hamburger && drawer) {
+    hamburger.addEventListener('click', () => {
+      const isOpen = drawer.classList.toggle('open');
+      hamburger.classList.toggle('open', isOpen);
+      hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+    });
+    drawer.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        hamburger.classList.remove('open');
+      });
+    });
+  }
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  window.addEventListener('load', function() {
+    var mapEl = document.getElementById('pickup-map');
+    if (!mapEl) return;
+    var lat = 40.6748, lng = -73.9557;
+    var map = L.map('pickup-map', {
+      center: [lat, lng],
+      zoom: 16,
+      zoomControl: true,
+      scrollWheelZoom: false,
+      attributionControl: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      subdomains: 'abcd'
+    }).addTo(map);
+    var markerHtml = '<div style="width:20px;height:20px;background:#C8361A;border:3px solid #1A1208;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,0.35);"></div>';
+    var icon = L.divIcon({ html: markerHtml, className: '', iconSize: [20,20], iconAnchor: [10,10], popupAnchor: [0,-16] });
+    var marker = L.marker([lat, lng], { icon: icon }).addTo(map);
+    marker.bindPopup(
+      '<div style="font-family:sans-serif;font-size:0.82rem;line-height:1.5;min-width:160px;">' +
+      '<strong style="font-size:0.92rem;">Murder of Crows Barbell Club</strong><br>' +
+      '1010 Dean St, Crown Heights<br>' +
+      'Thursdays · June 4 – Dec 3' +
+      '</div>'
+    ).openPopup();
+    setTimeout(function() { map.invalidateSize(); }, 300);
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Prospect Park CSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5EFE0;
+    --paper-dark: #EDE5CE;
+    --ink: #1A1208;
+    --red: #C8361A;
+    --red-light: #E04A2A;
+    --forest: #1E3D2F;
+    --forest-mid: #2C5A42;
+    --mustard: #D4920A;
+    --mustard-light: #F0B020;
+    --sage: #7A9E7E;
+    --muted: #6B5C40;
+    --rule: rgba(26,18,8,0.13);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 3px,
+      rgba(26,18,8,0.011) 3px, rgba(26,18,8,0.011) 4px
+    );
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+    background: var(--ink);
+    display: flex; align-items: stretch;
+    height: 56px;
+  }
+  .nav-wordmark {
+    display: flex; align-items: center;
+    padding: 0 1.75rem;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    text-decoration: none; gap: 0.75rem;
+  }
+  .nav-wordmark-text {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--paper);
+    line-height: 1.1;
+  }
+  .nav-wordmark-text span {
+    display: block;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.55rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(245,239,224,0.35);
+  }
+  .nav-links { display: flex; list-style: none; }
+  .nav-links li { border-right: 1px solid rgba(255,255,255,0.08); }
+  .nav-links a {
+    display: flex; align-items: center;
+    padding: 0 1.3rem; height: 100%;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none; color: rgba(245,239,224,0.4);
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--paper); background: rgba(255,255,255,0.05); }
+  .nav-pill {
+    margin: auto 1.5rem auto auto;
+    padding: 0.45rem 1.15rem;
+    border: 1.5px solid var(--red);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; color: var(--red);
+    transition: all 0.15s;
+  }
+  .nav-pill:hover { background: var(--red); color: var(--paper); }
+
+  /* ── PAGE HERO ── */
+  .page-hero {
+    padding-top: 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 2px solid var(--ink);
+    min-height: 52vh;
+  }
+  .page-hero-left {
+    padding: 5rem 4rem;
+    background: var(--ink);
+    border-right: 2px solid var(--ink);
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .page-kicker {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(245,239,224,0.3); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .page-kicker::before { content: ''; display: block; width: 20px; height: 2px; background: var(--red); }
+  .page-hero-h1 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(4rem, 9vw, 7.5rem);
+    font-weight: 900; line-height: 0.88;
+    color: var(--paper);
+  }
+  .page-hero-h1 em { font-style: italic; color: var(--mustard-light); display: block; }
+  .page-hero-right {
+    background: var(--forest);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 4rem 3.5rem;
+  }
+  .page-hero-dek {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 1.05rem; line-height: 1.8;
+    color: rgba(245,239,224,0.65); max-width: 420px;
+  }
+  .page-hero-dek strong { color: var(--mustard-light); font-weight: 600; }
+
+  /* ── SECTION KICKER ── */
+  .section-kicker {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-kicker::before { content: ''; display: block; width: 20px; height: 2px; background: var(--red); }
+
+  /* ── GOOD FOR ALL ── */
+  .good-for {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 2px solid var(--ink);
+  }
+  .good-intro {
+    grid-column: span 3;
+    padding: 4rem 4rem 3rem;
+    border-bottom: 2px solid var(--ink);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .good-intro h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 900; line-height: 0.9;
+    color: var(--ink);
+  }
+  .good-intro h2 em { font-style: italic; color: var(--red); }
+  .good-intro p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.97rem; line-height: 1.8; color: var(--muted);
+  }
+  .good-tile {
+    padding: 3rem 2.5rem;
+    border-right: 2px solid var(--ink);
+  }
+  .good-tile:last-child { border-right: none; }
+  .good-tile:hover { background: var(--paper-dark); }
+  .good-num {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 3.5rem; font-weight: 900; font-style: italic;
+    line-height: 1; color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .good-title {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.5rem; font-weight: 800;
+    color: var(--ink); margin-bottom: 0.75rem; line-height: 1.1;
+  }
+  .good-title em { font-style: italic; color: var(--forest); }
+  .good-body {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.87rem; line-height: 1.75; color: var(--muted);
+  }
+
+  /* ── MISSION ── */
+  .mission-section {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    border-bottom: 2px solid var(--ink);
+  }
+  .mission-spine {
+    background: var(--mustard);
+    display: flex; align-items: center; justify-content: center;
+    border-right: 2px solid var(--ink);
+  }
+  .spine-text {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2rem; font-weight: 800; font-style: italic;
+    color: rgba(26,18,8,0.18);
+  }
+  .mission-body {
+    padding: 5rem 4rem;
+  }
+  .mission-h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 800; font-style: italic;
+    line-height: 1.1; color: var(--ink); margin-bottom: 3rem;
+  }
+  .mission-list {
+    list-style: none;
+    display: flex; flex-direction: column;
+  }
+  .mission-item {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 1.5rem;
+    align-items: baseline;
+  }
+  .mission-item:last-child { border-bottom: 1px solid var(--rule); }
+  .mission-bullet {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem; color: var(--red);
+    padding-top: 3px;
+  }
+  .mission-item-text {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.95rem; line-height: 1.7; color: var(--ink);
+  }
+  .mission-item-text strong {
+    font-weight: 700; color: var(--ink);
+  }
+
+  /* ── TEAM ── */
+  .team-section { border-bottom: 2px solid var(--ink); }
+  .team-masthead {
+    padding: 2rem 3.5rem;
+    border-bottom: 2px solid var(--ink);
+    background: var(--forest);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .team-masthead h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--paper);
+  }
+  .team-masthead span {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--sage);
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .team-card {
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    display: flex; flex-direction: column;
+    transition: background 0.15s;
+  }
+  .team-card:nth-child(3n) { border-right: none; }
+  .team-card:hover { background: var(--paper-dark); }
+  .team-card-top {
+    padding: 2.5rem 2.5rem 1.5rem;
+    border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; gap: 1.25rem;
+  }
+  .team-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--paper-dark);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.4rem; font-weight: 800; font-style: italic;
+    color: var(--forest);
+    overflow: hidden;
+  }
+  .team-avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+  }
+  .team-name {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.5rem; font-weight: 800;
+    color: var(--ink); line-height: 1;
+  }
+  .team-role {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); margin-top: 0.3rem;
+  }
+  .team-card-body {
+    padding: 1.5rem 2.5rem 2.5rem;
+    flex: 1;
+  }
+  .team-qa {
+    margin-bottom: 1.1rem;
+  }
+  .team-q {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 0.82rem; font-weight: 700; font-style: italic;
+    color: var(--muted); margin-bottom: 0.3rem; line-height: 1.35;
+  }
+  .team-a {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.82rem; line-height: 1.65; color: var(--ink);
+  }
+
+  /* ── JOIN CTA ── */
+  .join-section {
+    display: grid; grid-template-columns: 2fr 1fr;
+    border-bottom: 2px solid var(--ink);
+  }
+  .join-main {
+    padding: 5rem 4rem;
+    background: var(--red);
+    border-right: 2px solid var(--ink);
+  }
+  .join-main h2 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: clamp(3rem, 6vw, 5.5rem); line-height: 0.9;
+    font-weight: 900; color: var(--paper); margin-bottom: 1.5rem;
+  }
+  .join-main h2 em { font-style: italic; display: block; }
+  .join-main p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.97rem; line-height: 1.75;
+    color: rgba(245,239,224,0.75); max-width: 440px; margin-bottom: 2.5rem;
+  }
+  .join-side {
+    padding: 4rem 3rem;
+    background: var(--ink);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .join-side h3 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--paper); margin-bottom: 0.75rem;
+  }
+  .join-side p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.87rem; line-height: 1.65;
+    color: rgba(245,239,224,0.5);
+  }
+  .join-side a { color: var(--mustard-light); }
+  .perks {
+    margin-top: 2rem;
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .perk {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.78rem; font-weight: 500;
+    color: rgba(245,239,224,0.5);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .perk::before { content: '◆'; color: var(--red); font-size: 0.45rem; }
+
+  /* BUTTONS */
+  .btn-paper {
+    display: inline-flex; align-items: center;
+    padding: 0.9rem 2rem;
+    background: var(--paper); color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 2px solid var(--paper);
+    transition: all 0.15s;
+  }
+  .btn-paper:hover { background: transparent; color: var(--paper); }
+  .btn-red {
+    display: inline-flex; align-items: center;
+    padding: 0.9rem 2rem;
+    background: var(--red); color: var(--paper);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 2px solid var(--red);
+    transition: all 0.15s;
+  }
+  .btn-red:hover { background: var(--red-light); border-color: var(--red-light); }
+
+  /* ── FOOTER ── */
+  footer { background: var(--ink); }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    border-bottom: 1px solid rgba(245,239,224,0.08);
+  }
+  .fc-col { padding: 3rem 2.5rem; border-right: 1px solid rgba(245,239,224,0.08); }
+  .fc-col:last-child { border-right: none; }
+  .fc-col p {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.83rem; line-height: 1.7;
+    color: rgba(245,239,224,0.35); max-width: 240px;
+  }
+  .fc-col h4 {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.6rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(245,239,224,0.3); margin-bottom: 1.25rem;
+  }
+  .fc-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+  .fc-col a {
+    font-family: 'Instrument Sans', sans-serif;
+    color: rgba(245,239,224,0.4); text-decoration: none;
+    font-size: 0.85rem; transition: color 0.15s;
+  }
+  .fc-col a:hover { color: var(--paper); }
+  .footer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 2.5rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.06em; color: rgba(245,239,224,0.25);
+  }
+  .footer-bar .red { color: var(--red); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .page-hero { grid-template-columns: 1fr; }
+    .page-hero-left { min-height: 40vh; }
+    .good-intro { grid-template-columns: 1fr; gap: 2rem; }
+    .good-for { grid-template-columns: 1fr; }
+    .good-intro { grid-column: span 1; }
+    .good-tile { border-right: none; border-bottom: 2px solid var(--ink); }
+    .mission-section { grid-template-columns: 1fr; }
+    .mission-spine { display: none; }
+    .team-grid { grid-template-columns: 1fr 1fr; }
+    .team-card:nth-child(3n) { border-right: 2px solid var(--ink); }
+    .team-card:nth-child(2n) { border-right: none; }
+    .join-section { grid-template-columns: 1fr; }
+    .join-main { border-right: none; border-bottom: 2px solid var(--ink); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    nav .nav-links { display: none; }
+  }
+  @media (max-width: 640px) {
+    .page-hero-left, .page-hero-right { padding: 3rem 1.5rem; }
+    .good-intro, .mission-body, .join-main, .join-side { padding: 3rem 1.5rem; }
+    .team-grid { grid-template-columns: 1fr; }
+    .team-card { border-right: none !important; }
+    .team-masthead, .footer-grid { padding: 1.5rem; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-bar { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-wordmark">
+    <img src="logo_A2medium.png" alt="Prospect Park CSA" style="height:38px; width:38px; object-fit:contain; flex-shrink:0;">
+    <div class="nav-wordmark-text">
+      Prospect Park CSA
+      <span>Crown Heights, Brooklyn</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#about">What is CSA?</a></li>
+    <li><a href="index.html#shares">Shares</a></li>
+    <li><a href="index.html#partners">Farms</a></li>
+    <li><a href="index.html#community">Community</a></li>
+    <li><a href="index.html#faq">FAQ</a></li>
+    <li><a href="about.html" class="active">About</a></li>
+  </ul>
+  <a href="https://instagram.com/prospectparkcsa" target="_blank" style="margin: auto 0 auto auto; padding: 0 1.25rem; height:100%; display:flex; align-items:center; border-left:1px solid rgba(255,255,255,0.08); font-family:'Instrument Sans',sans-serif; font-size:0.68rem; font-weight:500; letter-spacing:0.06em; text-decoration:none; color:rgba(245,239,224,0.4); transition:color 0.15s;" onmouseover="this.style.color='#F5EFE0'" onmouseout="this.style.color='rgba(245,239,224,0.4)'">@prospectparkcsa</a>
+  <a href="https://the607csa.csaware.com/store/" target="_blank" class="nav-pill">Sign Up Now →</a>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-left">
+    <div class="page-kicker">Prospect Park CSA · Est. 2011</div>
+    <h1 class="page-hero-h1">
+      Who<br>We<br><em>Are.</em>
+    </h1>
+  </div>
+  <div class="page-hero-right">
+    <p class="page-hero-dek">A volunteer-run, neighbor-powered farm share serving Crown Heights and Prospect Heights since 2011.</p>
+  </div>
+</section>
+
+<!-- GOOD FOR ALL -->
+<section class="good-for" id="good-for">
+  <div class="good-intro">
+    <h2>Good<br>for <em>all.</em></h2>
+    <p>Joining a CSA is a step towards food justice and sustainability, and a way to opt out of industrial agriculture and factory farming. When you buy a share, you're voting with your dollar for a different kind of food system.</p>
+  </div>
+  <div class="good-tile">
+    <div class="good-num">01</div>
+    <div class="good-title">Good for the <em>Environment.</em></div>
+    <p class="good-body">CSA members support an alternative model that prioritizes human health, environmental conservation, sustainable practices, and small-scale farmers. Your share dollars never touch industrial agriculture.</p>
+  </div>
+  <div class="good-tile">
+    <div class="good-num">02</div>
+    <div class="good-title">Good for <em>Local Farmers.</em></div>
+    <p class="good-body">CSA membership fees go directly to the farmers. In the conventional food system, farmers get on average only 7.8 cents of every dollar spent on food. Here, that number looks very different.</p>
+  </div>
+  <div class="good-tile">
+    <div class="good-num">03</div>
+    <div class="good-title">Good for <em>Your Wallet.</em></div>
+    <p class="good-body">CSA membership fees, averaged over the season, come out to less per week than the cost of comparable organic produce at a supermarket. Eat better and spend less.</p>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="mission-section" id="mission">
+  <div class="mission-spine">
+    <div class="spine-text">Mission & Values</div>
+  </div>
+  <div class="mission-body">
+    <div class="section-kicker">Our Mission</div>
+    <h2 class="mission-h2">What Prospect Park CSA stands for.</h2>
+    <ul class="mission-list">
+      <li class="mission-item">
+        <span class="mission-bullet">01</span>
+        <span class="mission-item-text"><strong>Support small-scale, family farms</strong> in the New York region, prioritizing the work of The 607 CSA's network of Northern Catskills farmers and neighboring producers.</span>
+      </li>
+      <li class="mission-item">
+        <span class="mission-bullet">02</span>
+        <span class="mission-item-text"><strong>Foster community and trust</strong> amongst our members, farmers, peer CSAs, and neighbors in Crown Heights and Prospect Heights.</span>
+      </li>
+      <li class="mission-item">
+        <span class="mission-bullet">03</span>
+        <span class="mission-item-text"><strong>Cultivate inclusiveness and diversity</strong> in our membership and organizing, with an ethos of welcoming hospitality.</span>
+      </li>
+      <li class="mission-item">
+        <span class="mission-bullet">04</span>
+        <span class="mission-item-text"><strong>Seek transparency in organizational decisions</strong> to synthesize the best solutions for Prospect Park CSA members and our farming partners.</span>
+      </li>
+      <li class="mission-item">
+        <span class="mission-bullet">05</span>
+        <span class="mission-item-text"><strong>Advance food justice</strong> through flexible pricing, payment options, food pantry relationships, community bridging, and more.</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team-section" id="team">
+  <div class="team-masthead">
+    <h2>The Core Group</h2>
+    <span>The volunteers who make it happen</span>
+  </div>
+  <div class="team-grid">
+
+    <!-- Breanna -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">B</div>
+        <div>
+          <div class="team-name">Breanna</div>
+          <div class="team-role">Site Staffing</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I work in advertising, selling swag. When I'm not at work I love to travel and am constantly working on finding the best pizza in NYC.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">I really enjoyed the neighborhood interaction and feeling the connection from farm to Crown Heights!</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite dish to make with CSA produce?</div>
+          <div class="team-a">A Thai Veggie Curry I made last year that I ended up re-creating several times since.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bruno -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">Br</div>
+        <div>
+          <div class="team-name">Bruno</div>
+          <div class="team-role">Social Media</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I'm likely reading a book on the subway to/from my job in Manhattan or reading a book at home around the corner.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">To connect with my community and eat in a more healthy way until Halloween candy undoes everything.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite spot around the neighborhood?</div>
+          <div class="team-a">I love getting lost in Prospect Park — there are spots where the trees mute all the sounds. At those moments you forget you're in a big city.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Casey -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">C</div>
+        <div>
+          <div class="team-name">Casey</div>
+          <div class="team-role">Volunteer Coordination</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I'm a Type Licensing Director by day and love to chat about fonts and typography. For fun, I love to travel and eat delicious food.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">Working from home during the pandemic, I wanted an excuse to meet my neighbors. I love the fresh produce and supporting local farmers.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite CSA vegetable?</div>
+          <div class="team-a">Everything. Top three: Heirloom tomatoes, Cherries, and Garlic scapes.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daisy -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">D</div>
+        <div>
+          <div class="team-name">Daisy</div>
+          <div class="team-role">Site Staffing</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I'm a librarian at The Met and on the weekends you can find me birding all over Brooklyn, reading books, and knitting with my two cats.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">Good veggies, getting to meet neighbors, and supporting a more direct food distribution model that values small businesses.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite spot around the neighborhood?</div>
+          <div class="team-a">I love getting tacos and margaritas at Gueros!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Genesis -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">G</div>
+        <div>
+          <div class="team-name">Genesis</div>
+          <div class="team-role">Site Staffing</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I'm a law professor and mediator. I enjoy making industrial furniture, sci-fi/horror movies, and creating exciting cocktails for special events.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">I want to eat better and make a habit of going to my gym. This was a two-fer.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite spot around the neighborhood?</div>
+          <div class="team-a">I LOVE the margaritas and nachos at Gueros!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heather -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">H</div>
+        <div>
+          <div class="team-name">Heather</div>
+          <div class="team-role">Site Staffing</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I can be found working in theater — either as a stage or production manager.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">I believe in supporting local farmers and love seeing everyone's excitement each week to receive such a bountiful share.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite dish to make with CSA produce?</div>
+          <div class="team-a">Pasta salad with summer squash and cherry tomatoes, eggplant relish, or delicata squash lasagna. Also raw kohlrabi as a sweet and crunchy snack.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jasmine -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">J</div>
+        <div>
+          <div class="team-name">Jasmine</div>
+          <div class="team-role">Registration, Finances & Vendor Liaison</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I teach in NYU's food studies program and consult with nonprofits working in food, arts, culture, social justice, open space and the environment.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">I've been a member since 2012. It's important to me to support the kind of agriculture I believe in, and I'm a sucker for beautiful vegetables.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite dish to make with CSA produce?</div>
+          <div class="team-a">Cast-iron skillet pizza with whatever the farms gave us that week, followed by a bountiful breakfast salad the next morning.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jen -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">Jn</div>
+        <div>
+          <div class="team-name">Jen</div>
+          <div class="team-role">Communication</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I manage a paper flower studio in the Bronx and source hard-to-find botanicals for cosmetic companies. I also love the Brooklyn Botanic Gardens and riding bikes around neighborhoods.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">I wanted to contribute more to my community and make environmentally conscious choices. This felt like an awesome way to do both.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite spot around the neighborhood?</div>
+          <div class="team-a">Mayfield — their food is delicious.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Matt -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">M</div>
+        <div>
+          <div class="team-name">Matt</div>
+          <div class="team-role">Administration & Site Staffing</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I'm a stay at home dad that likes riding bikes around Brooklyn.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">I got involved because I was working at home and honestly wanted to meet some new people.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite dish to make with CSA produce?</div>
+          <div class="team-a">Hot sauce — when we get hot peppers later in the year, that's my move.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Natalie -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">N</div>
+        <div>
+          <div class="team-name">Natalie</div>
+          <div class="team-role">Site Staffing</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I love going to see music at NYC's many wonderful venues, biking around Brooklyn, obsessing over the herbs on my balcony, and hanging out with my perfect cat.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite dish to make with CSA produce?</div>
+          <div class="team-a">Comically elaborate salads.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite spot around the neighborhood?</div>
+          <div class="team-a">Puerto Viejo! Family-owned Dominican spot that's been in the neighborhood for 30+ years — the vibes are impeccable and the food is, too.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Than -->
+    <div class="team-card">
+      <div class="team-card-top">
+        <div class="team-avatar">T</div>
+        <div>
+          <div class="team-name">Than</div>
+          <div class="team-role">Delivery Coordinator</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-qa">
+          <div class="team-q">What do you do when you're not volunteering?</div>
+          <div class="team-a">I'm leading the effort to build Brooklyn Curling Center — New York City's first dedicated curling facility. You know… the sport with the ice, the sweeping, and the yelling.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Why did you get involved with the CSA?</div>
+          <div class="team-a">I'm excited to eat great food from farmers I know on a first-name basis. Also, unloading the produce truck sounded like a great workout without it being a <em>workout</em>.</div>
+        </div>
+        <div class="team-qa">
+          <div class="team-q">Favorite spot around the neighborhood?</div>
+          <div class="team-a">Wild Birds on the corner of Dean & Classon — fantastic live music on the sidewalk seven days a week.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Join CTA card -->
+    <div class="team-card" style="background: var(--forest); justify-content: center; padding: 3rem 2.5rem; gap: 1.5rem;">
+      <div style="font-family:'Fraunces',serif; font-optical-sizing:auto; font-size:2rem; font-weight:800; font-style:italic; color:var(--paper); line-height:1.1;">Want to join<br>the core group?</div>
+      <p style="font-family:'Instrument Sans',sans-serif; font-size:0.87rem; line-height:1.7; color:var(--sage);">There are membership perks for core group organizers. Get in touch and tell us what you'd like to contribute.</p>
+      <a href="/cdn-cgi/l/email-protection#0960676f6649797b667a796c6a7d79687b626a7a6827667b6e" class="btn-paper" style="margin-top:0.5rem; align-self:flex-start;">Email Us →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- JOIN CTA -->
+<section class="join-section">
+  <div class="join-main">
+    <h2>Ready to<br><em>join us?</em></h2>
+    <p>2026 Summer & Fall shares are open now through The 607 CSA's online storefront. Choose your season, pick your pricing tier, and become part of the Crown Heights food community.</p>
+    <a href="https://the607csa.csaware.com/store/" target="_blank" class="btn-paper">Sign Up at The 607 Storefront →</a>
+  </div>
+  <div class="join-side">
+    <div>
+      <h3>Get In Touch</h3>
+      <p>Questions about membership, volunteering, or anything else? Email us at <a href="/cdn-cgi/l/email-protection#b5dcdbd3daf5c5c7dac6c5d0d6c1c5d4c7ded6c6d49bdac7d2"><span class="__cf_email__" data-cfemail="dab3b4bcb59aaaa8b5a9aabfb9aeaabba8b1b9a9bbf4b5a8bd">[email&#160;protected]</span></a> — we respond within 48 hours.</p>
+      <div class="perks">
+        <div class="perk">Thursdays, June 2 – November 24</div>
+        <div class="perk">1010 Dean St, Crown Heights</div>
+        <div class="perk">@prospectparkcsa on Instagram</div>
+        <div class="perk">100% volunteer-run since 2011</div>
+      </div>
+    </div>
+    <a href="index.html" style="font-family:'Instrument Sans',sans-serif; font-size:0.68rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:rgba(245,239,224,0.3); text-decoration:none; margin-top:2rem; transition:color 0.15s;" onmouseover="this.style.color='#F5EFE0'" onmouseout="this.style.color='rgba(245,239,224,0.3)'">← Back to Homepage</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="fc-col">
+      <img src="logo_A2medium.png" alt="Prospect Park CSA" style="width:72px; height:72px; object-fit:contain; margin-bottom:1rem; display:block;">
+      <p>A volunteer-run Brooklyn farm share powered by The 607 CSA, a food sovereignty project working with 40+ farms in the Northern Catskills. Serving Crown Heights & Prospect Heights since 2011.</p>
+    </div>
+    <div class="fc-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="index.html#about">What is CSA?</a></li>
+        <li><a href="index.html#shares">Shares</a></li>
+        <li><a href="index.html#partners">Farm Network</a></li>
+        <li><a href="index.html#faq">FAQ</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="fc-col">
+      <h4>Membership</h4>
+      <ul>
+        <li><a href="https://the607csa.csaware.com/store/" target="_blank">Sign Up at The 607 →</a></li>
+        <li><a href="https://www.the607csa.com/sliding-scale" target="_blank">Sliding Scale Calculator</a></li>
+        <li><a href="index.html#shares">Summer & Fall Share</a></li>
+        <li><a href="index.html#shares">Summer Only</a></li>
+        <li><a href="index.html#shares">Fall Only</a></li>
+      </ul>
+    </div>
+    <div class="fc-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="/cdn-cgi/l/email-protection#630a0d050c2313110c1013060017130211080010024d0c1104"><span class="__cf_email__" data-cfemail="1f767179705f6f6d706c6f7a7c6b6f7e6d747c6c7e31706d78">[email&#160;protected]</span></a></li>
+        <li><a href="https://instagram.com/prospectparkcsa" target="_blank">@prospectparkcsa</a></li>
+        <li><a href="#">1010 Dean St, Brooklyn</a></li>
+        <li><a href="#">Thursdays, June–Nov</a></li>
+        <li><a href="https://www.the607csa.com" target="_blank">the607csa.com</a></li>
+      </ul>
+    </div>
+ 
